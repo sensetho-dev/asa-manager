@@ -48,6 +48,7 @@ import {
   listDinos,
   listPlayerDetails,
   playerContainers,
+  storedCreatures,
   playerInventory,
   playerStructures,
   readGameModeSettings,
@@ -529,6 +530,23 @@ export async function registerApi(app: FastifyInstance): Promise<void> {
 
       try {
         return await playerContainers(profile, request.params.eosId, Number(request.query.radius ?? 30000));
+      } catch (error) {
+        const code = error instanceof InspectUnavailable ? 501 : 503;
+        return reply.code(code).send({ error: (error as Error).message });
+      }
+    },
+  );
+
+  // Cryopodes et oeufs fecondes. Ce sont des objets, pas des acteurs : le
+  // recensement des creatures ne les voit pas, d'ou cette route a part.
+  app.get<{ Params: ProfileParams & { eosId: string }; Querystring: { radius?: string } }>(
+    '/api/profiles/:id/players/:eosId/stored',
+    async (request, reply) => {
+      const profile = await loadProfile(request, reply);
+      if (!profile) return;
+
+      try {
+        return await storedCreatures(profile, request.params.eosId, Number(request.query.radius ?? 30000));
       } catch (error) {
         const code = error instanceof InspectUnavailable ? 501 : 503;
         return reply.code(code).send({ error: (error as Error).message });

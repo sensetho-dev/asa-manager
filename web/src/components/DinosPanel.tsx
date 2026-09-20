@@ -197,10 +197,12 @@ export function DinosPanel({
             <table>
               <thead>
                 <tr>
+                  <th style={{ width: 28 }} />
                   {header('species', 'Espece')}
                   {header('status', 'Statut', 120)}
                   {header('level', 'Niveau', 90)}
                   {header('sex', 'Sexe', 100)}
+                  <th style={{ width: 140 }}>Proprietaire</th>
                   {header('lat', 'Lat', 80)}
                   {header('lon', 'Lon', 80)}
                 </tr>
@@ -218,27 +220,137 @@ export function DinosPanel({
   );
 }
 
+/**
+ * Noms des statistiques, dans l'ordre ou le plugin les indexe.
+ *
+ * Les codes courts viennent d'`EPrimalCharacterStatusValue` : les conserver
+ * tels quels cote reseau evite d'expedier douze libelles par creature.
+ */
+const STATS: ReadonlyArray<readonly [string, string]> = [
+  ['hp', 'Sante'],
+  ['st', 'Endurance'],
+  ['ox', 'Oxygene'],
+  ['fo', 'Nourriture'],
+  ['we', 'Poids'],
+  ['me', 'Melee'],
+  ['sp', 'Vitesse'],
+  ['to', 'Torpeur'],
+  ['cr', 'Artisanat'],
+  ['wa', 'Eau'],
+  ['te', 'Temperature'],
+  ['tf', 'Resistance'],
+];
+
 function DinoRow({ dino }: { dino: DinoInfo }) {
+  const [ouvert, setOuvert] = useState(false);
+
+  // Le detail n'existe que si le plugin l'a renvoye. Sans lui, la fleche
+  // n'apparait pas : mieux vaut pas de bouton qu'un bouton qui n'ouvre rien.
+  const detail = Boolean(dino.wildPoints || dino.tamedPoints || dino.maxValues);
+
   return (
-    <tr>
-      <td>
-        {dino.species}
-        {dino.name && (
-          <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>« {dino.name} »</div>
-        )}
-      </td>
-      <td>
-        <span className="badge">{dino.tamed ? 'apprivoisee' : 'sauvage'}</span>
-      </td>
-      <td>
-        {dino.level}
-        {dino.tamed && dino.level !== dino.baseLevel && (
-          <span style={{ fontSize: 11, color: 'var(--text-faint)' }}> (base {dino.baseLevel})</span>
-        )}
-      </td>
-      <td>{dino.female ? 'Femelle' : 'Male'}</td>
-      <td className="mono">{dino.lat.toFixed(1)}</td>
-      <td className="mono">{dino.lon.toFixed(1)}</td>
-    </tr>
+    <>
+      <tr style={detail ? { cursor: 'pointer' } : undefined} onClick={() => detail && setOuvert(!ouvert)}>
+        <td style={{ textAlign: 'center', color: 'var(--text-faint)' }}>
+          {detail ? (ouvert ? '▾' : '▸') : ''}
+        </td>
+        <td>
+          {dino.species}
+          {dino.name && (
+            <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>&laquo; {dino.name} &raquo;</div>
+          )}
+        </td>
+        <td>
+          <span className="badge">{dino.tamed ? 'apprivoisee' : 'sauvage'}</span>
+        </td>
+        <td>
+          {dino.level}
+          {dino.tamed && dino.level !== dino.baseLevel && (
+            <span style={{ fontSize: 11, color: 'var(--text-faint)' }}> (base {dino.baseLevel})</span>
+          )}
+        </td>
+        <td>{dino.female ? 'Femelle' : 'Male'}</td>
+        <td style={{ fontSize: 12 }}>
+          {dino.owner ?? <span style={{ color: 'var(--text-faint)' }}>&mdash;</span>}
+        </td>
+        <td className="mono">{dino.lat.toFixed(1)}</td>
+        <td className="mono">{dino.lon.toFixed(1)}</td>
+      </tr>
+
+      {ouvert && detail && (
+        <tr>
+          <td colSpan={8} style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 16px' }}>
+            <DinoDetail dino={dino} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+function DinoDetail({ dino }: { dino: DinoInfo }) {
+  const brut = dino.wildPoints ?? {};
+  const tame = dino.tamedPoints ?? {};
+  const valeurs = dino.maxValues ?? {};
+
+  // On n'affiche que les statistiques qui portent une valeur : une creature
+  // n'en utilise jamais les douze, et douze lignes vides noieraient les trois
+  // qui comptent.
+  const lignes = STATS.filter(([code]) => brut[code] || tame[code] || valeurs[code]);
+
+  return (
+    <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+      <div style={{ minWidth: 200 }}>
+        <div className="desc" style={{ marginBottom: 6 }}>
+          {dino.tamer && (
+            <div>
+              Apprivoisee par <strong>{dino.tamer}</strong>
+            </div>
+          )}
+          {dino.imprinter && (
+            <div>
+              Empreinte de <strong>{dino.imprinter}</strong>
+            </div>
+          )}
+          <div>Tribu {dino.tribeId || '—'}</div>
+        </div>
+        <p className="desc" style={{ margin: 0, maxWidth: 260 }}>
+          Les points <strong>sauvages</strong> font la valeur genetique de la bete : ce sont eux
+          qui se transmettent a sa descendance. Les points <strong>apprivoises</strong>, montes
+          apres capture, ne se transmettent pas.
+        </p>
+      </div>
+
+      {lignes.length > 0 && (
+        <table style={{ margin: 0, width: 'auto' }}>
+          <thead>
+            <tr>
+              <th>Statistique</th>
+              <th style={{ width: 90, textAlign: 'right' }}>Sauvages</th>
+              <th style={{ width: 100, textAlign: 'right' }}>Apprivoises</th>
+              <th style={{ width: 110, textAlign: 'right' }}>Valeur</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lignes.map(([code, nom]) => (
+              <tr key={code}>
+                <td>{nom}</td>
+                <td className="mono" style={{ textAlign: 'right' }}>
+                  {brut[code] ?? <span style={{ color: 'var(--text-faint)' }}>&mdash;</span>}
+                </td>
+                <td className="mono" style={{ textAlign: 'right' }}>
+                  {tame[code] ?? <span style={{ color: 'var(--text-faint)' }}>&mdash;</span>}
+                </td>
+                <td className="mono" style={{ textAlign: 'right' }}>
+                  {valeurs[code] !== undefined
+                    ? Math.round(valeurs[code] * 10) / 10
+                    : <span style={{ color: 'var(--text-faint)' }}>&mdash;</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   );
 }

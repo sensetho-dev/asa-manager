@@ -180,6 +180,88 @@ export interface DinoInfo {
   tribeId: number;
   lat: number;
   lon: number;
+
+  /**
+   * Les champs ci-dessous ne sont renseignes que par les versions du plugin
+   * qui les renvoient. Ils restent optionnels : une creature sauvage n'a ni
+   * dresseur ni empreinteur, et un plugin plus ancien n'envoie rien du tout.
+   */
+
+  /** Joueur qui l'a apprivoisee */
+  tamer?: string;
+  /** Joueur dont l'empreinte est posee sur elle */
+  imprinter?: string;
+  /** Proprietaire declare */
+  owner?: string;
+
+  /**
+   * Points de niveau par statistique, indexes par code court :
+   * hp st to ox fo wa te we me sp tf cr.
+   *
+   * La distinction porte tout l'interet : `wildPoints` est ce que la creature
+   * a tire a la naissance — sa valeur genetique, transmissible a sa
+   * descendance — tandis que `tamedPoints` est ce qu'on lui a fait monter
+   * apres apprivoisement, qui ne se transmet pas.
+   */
+  wildPoints?: Record<string, number>;
+  tamedPoints?: Record<string, number>;
+  /** Valeurs maximales atteintes, dans l'unite de chaque statistique */
+  maxValues?: Record<string, number>;
+}
+
+/**
+ * Creature rangee dans un cryopode, ou oeuf feconde.
+ *
+ * Ni l'une ni l'autre n'est un acteur du monde : ce sont des OBJETS, que le
+ * recensement des creatures ne voit donc pas. C'est ce trou que `stored`
+ * comble — et il est large : une base d'elevage garde l'essentiel de sa
+ * valeur genetique au froid, pas en pature.
+ */
+export interface StoredCreature {
+  kind: 'cryopod' | 'egg';
+  /** Espece lisible : « Argentavis », « Baryonyx »... */
+  species: string;
+  /** Nom donne, vide si la creature n'en porte pas */
+  name: string;
+  /** Niveau, ou 0 si illisible (un oeuf n'en a pas encore) */
+  level: number;
+  female?: boolean;
+  /** Joueur dont l'empreinte est posee */
+  imprinter?: string;
+  /** Traits genetiques, tels que le jeu les nomme */
+  traits: string[];
+  /** Noms des six regions de couleur */
+  colours: string[];
+  /** Points de niveau par statistique — la genetique de l'oeuf */
+  points?: Record<string, number>;
+  mutations?: Record<string, number>;
+
+  /**
+   * Valeurs de statistique d'une creature au froid : ce qu'elle VAUT, non les
+   * points qui l'y ont menee.
+   *
+   * La distinction compte. Une creature vivante expose ses points de niveau,
+   * donc sa genetique. Un cryopode ne conserve que des valeurs : on peut
+   * comparer deux reproducteurs, pas lire ce qui se transmettra.
+   */
+  values?: Record<string, number>;
+  /** Maximum atteignable, dans la meme unite */
+  maxValues?: Record<string, number>;
+  /** Ou l'objet se trouve : inventaire du joueur, coffre, monture */
+  where: string;
+  container?: string;
+  lat?: number;
+  lon?: number;
+  /** True pour un cryopode vide : compte, mais ne porte rien */
+  empty: boolean;
+}
+
+export interface StoredCensus {
+  radius: number;
+  cryopods: number;
+  eggs: number;
+  truncated: boolean;
+  found: StoredCreature[];
 }
 
 export interface DinoCensus {

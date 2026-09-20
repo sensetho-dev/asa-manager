@@ -22,6 +22,7 @@ import { BreedingPanel } from './components/BreedingPanel.js';
 import { SpawnPanel } from './components/SpawnPanel.js';
 import { WikiPanel } from './components/WikiPanel.js';
 import { StrategicPanel } from './components/StrategicPanel.js';
+import { StoredPanel } from './components/StoredPanel.js';
 import { UsersPanel } from './components/UsersPanel.js';
 import { LangSwitch } from './components/LangSwitch.js';
 import { useT } from './i18n.js';
@@ -345,6 +346,7 @@ function Manager({ auth, onSignedOut }: { auth: AuthState; onSignedOut: () => vo
               {tab === 'mods' && <ModsPanel profile={selected} onSaved={handleProfileSaved} />}
               {tab === 'players' && <PlayersPanel profile={selected} runtime={runtime} />}
               {tab === 'dinos' && <DinosPanel profile={selected} runtime={runtime} />}
+              {tab === 'dinos' && <StoredPanel profile={selected} runtime={runtime} />}
               {tab === 'wild-levels' && <WildLevelsPanel profile={selected} runtime={runtime} />}
               {tab === 'stacks' && <StacksPanel profile={selected} />}
               {tab === 'breeding' && <BreedingPanel profile={selected} />}

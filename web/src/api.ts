@@ -16,6 +16,7 @@ import type {
   LogLine,
   ModEntry,
   PlayerContainers,
+  StoredCensus,
   PlayerDetail,
   PlayerInfo,
   PlayerInventory,
@@ -209,6 +210,9 @@ export const api = {
 
   playerContainers: (id: string, eosId: string, radius: number) =>
     request<PlayerContainers>(`/api/profiles/${id}/players/${eosId}/containers?radius=${radius}`),
+
+  storedCreatures: (id: string, eosId: string, radius: number) =>
+    request<StoredCensus>(`/api/profiles/${id}/players/${eosId}/stored?radius=${radius}`),
 
   playerStructures: (id: string, eosId: string, radius: number) =>
     request<PlayerStructures>(`/api/profiles/${id}/players/${eosId}/structures?radius=${radius}`),
