@@ -1,6 +1,6 @@
 # Licence — License
 
-**Required Notice: Copyright Sylvain Cassaro (SensethO) — https://github.com/SensethO/asa-manager**
+**Required Notice: Copyright Sylvain Cassaro (SensethO) — https://github.com/sensetho-dev/asa-manager**
 
 ## En francais
 

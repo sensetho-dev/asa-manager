@@ -7,7 +7,7 @@ Outil de gestion de serveurs dédiés **ARK: Survival Ascended**, inspiré d'[AS
 ## Installer
 
 ```bash
-git clone https://github.com/SensethO/asa-manager.git
+git clone https://github.com/sensetho-dev/asa-manager.git
 cd asa-manager
 npm install
 npm run build
@@ -26,12 +26,12 @@ Node 24 requis. Le premier lancement crée le compte administrateur.
 
 Huit onglets — Créatures, Joueurs, Niveaux sauvages, Piles, Élevage,
 Invocation, Wiki, Réglages stratégiques — s'appuient sur
-**[AsaQoL](https://github.com/SensethO/ark-asa-qol)**, un plugin serveur
+**[AsaQoL](https://github.com/sensetho-dev/ark-asa-qol)**, un plugin serveur
 AsaApi. Sans lui, ils s'éteignent proprement et le reste continue de
 fonctionner.
 
-Installation du plugin : [français](https://github.com/SensethO/ark-asa-qol/blob/main/docs/installation.md)
-· [English](https://github.com/SensethO/ark-asa-qol/blob/main/docs/installation.en.md)
+Installation du plugin : [français](https://github.com/sensetho-dev/ark-asa-qol/blob/main/docs/installation.md)
+· [English](https://github.com/sensetho-dev/ark-asa-qol/blob/main/docs/installation.en.md)
 
 ---
 
